@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b5d63">
-<title>تسجيل الموقع</title>
+<title>IMDAD FOLLOW</title>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0d1416);--ink:light-dark(#14161a,#e7eded);--mut:light-dark(#5b6570,#9aa8ab);--line:light-dark(#dde3e6,#22343a);--ac:light-dark(#0b5d63,#4db5ae);--soft:light-dark(#e6f1f1,#12282b);--bad:light-dark(#b3261e,#f0827b);--warn:light-dark(#9a6200,#e6b34d)}
 *{box-sizing:border-box;min-width:0}
@@ -30,13 +30,13 @@ a{color:var(--ac);word-break:break-all}
 </head>
 <body>
 <header>
-  <h1>تسجيل الموقع</h1>
+  <h1 dir="ltr" style="text-align:right">IMDAD FOLLOW</h1>
   <p id="now"></p>
 </header>
 <main>
   <div class="card">
     <label for="name">اسمك</label>
-    <input id="name" autocomplete="name" placeholder="اسم المندوب">
+    <input id="name" autocomplete="name" placeholder="اسم المندوب" value="MR.ESSAM" dir="ltr">
 
     <label>نوع التسجيل</label>
     <div class="seg" id="kind">
@@ -73,7 +73,7 @@ const L='ar-SA-u-ca-gregory-nu-latn';
 let kind='حضور',link='',text='';
 
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
-$('#name').value=P.get('name')||ls.get('rep-name')||'';
+$('#name').value=P.get('name')||ls.get('rep-name')||'MR.ESSAM';
 $('#name').addEventListener('change',e=>ls.set('rep-name',e.target.value.trim()));
 
 const tick=()=>{$('#now').textContent=new Date().toLocaleString(L,{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'})};
