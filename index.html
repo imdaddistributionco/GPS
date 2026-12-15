@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b5d63">
+<title>تسجيل الموقع</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1416);--ink:light-dark(#14161a,#e7eded);--mut:light-dark(#5b6570,#9aa8ab);--line:light-dark(#dde3e6,#22343a);--ac:light-dark(#0b5d63,#4db5ae);--soft:light-dark(#e6f1f1,#12282b);--bad:light-dark(#b3261e,#f0827b);--warn:light-dark(#9a6200,#e6b34d)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Tahoma,"Segoe UI",system-ui,sans-serif}
+header{background:var(--ac);color:#fff;padding:20px 16px}
+header h1{margin:0;font-size:26px}header p{margin:4px 0 0;opacity:.85;font-size:14px}
+main{max-width:520px;margin:0 auto;padding:16px}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+input,select{font:inherit;font-size:16px;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:46px}
+button{font:inherit;font-weight:700;font-size:17px;width:100%;min-height:54px;border:0;border-radius:12px;background:var(--ac);color:#fff;margin-top:12px;cursor:pointer}
+button.b2{background:transparent;color:var(--ac);border:1px solid var(--ac);font-size:15px;min-height:46px}
+button:disabled{opacity:.6}
+.seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.seg button{margin:0;font-size:15px;min-height:46px;background:var(--soft);color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ac);color:#fff}
+.mut{color:var(--mut);font-size:14px}.hide{display:none!important}
+#out{background:var(--soft);border-radius:12px;padding:12px;white-space:pre-wrap;font-size:14px}
+.err{color:var(--bad);font-weight:700}.warn{color:var(--warn);font-weight:700}
+a{color:var(--ac);word-break:break-all}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+  <h1>تسجيل الموقع</h1>
+  <p id="now"></p>
+</header>
+<main>
+  <div class="card">
+    <label for="name">اسمك</label>
+    <input id="name" autocomplete="name" placeholder="اسم المندوب">
+
+    <label>نوع التسجيل</label>
+    <div class="seg" id="kind">
+      <button type="button" data-k="حضور" aria-pressed="true">حضور</button>
+      <button type="button" data-k="زيارة" aria-pressed="false">زيارة</button>
+      <button type="button" data-k="انصراف" aria-pressed="false">انصراف</button>
+    </div>
+
+    <div id="visitFields" class="hide">
+      <label for="client">اسم العميل / المحل</label>
+      <input id="client" autocomplete="off">
+      <label for="goal">الهدف من الزيارة</label>
+      <input id="goal" autocomplete="off" placeholder="مثال: طلبية بقيمة 5,000 ريال">
+    </div>
+
+    <button id="go" type="button">خذ موقعي الآن وأرسله</button>
+    <p class="mut" id="hint">هيطلب منك الموبايل تسمح بالموقع، اختار «السماح». وخلي الـGPS شغال.</p>
+  </div>
+
+  <div class="card hide" id="res">
+    <div id="msg"></div>
+    <div id="out"></div>
+    <button id="send" type="button">إرسال على واتساب</button>
+    <button id="copy" type="button" class="b2">نسخ رابط الموقع (للصقه في أداة المتابعة)</button>
+  </div>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const P=new URLSearchParams(location.search);
+const WA=(P.get('wa')||'').replace(/\D/g,'');
+const L='ar-SA-u-ca-gregory-nu-latn';
+let kind='حضور',link='',text='';
+
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+$('#name').value=P.get('name')||ls.get('rep-name')||'';
+$('#name').addEventListener('change',e=>ls.set('rep-name',e.target.value.trim()));
+
+const tick=()=>{$('#now').textContent=new Date().toLocaleString(L,{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'})};
+tick();setInterval(tick,30000);
+
+$('#kind').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  kind=b.dataset.k;
+  for(const x of document.querySelectorAll('#kind button'))x.setAttribute('aria-pressed',x===b);
+  $('#visitFields').classList.toggle('hide',kind!=='زيارة');
+  $('#res').classList.add('hide');
+});
+
+if(!window.isSecureContext||!navigator.geolocation){
+  $('#hint').innerHTML='<span class="err">الصفحة لازم تتفتح من رابط https علشان تقدر تاخد الموقع.</span>';
+}
+
+$('#go').addEventListener('click',()=>{
+  const name=$('#name').value.trim();
+  if(!name){$('#name').focus();$('#hint').innerHTML='<span class="err">اكتب اسمك الأول.</span>';return}
+  if(kind==='زيارة'&&!$('#client').value.trim()){$('#client').focus();$('#hint').innerHTML='<span class="err">اكتب اسم العميل.</span>';return}
+  ls.set('rep-name',name);
+  const btn=$('#go');btn.disabled=true;btn.textContent='جارٍ تحديد موقعك…';
+  navigator.geolocation.getCurrentPosition(pos=>{
+    btn.disabled=false;btn.textContent='خذ موقعي الآن وأرسله';
+    const {latitude:la,longitude:lo,accuracy:acc}=pos.coords;
+    const t=new Date(pos.timestamp||Date.now());
+    link=`https://maps.google.com/?q=${la.toFixed(6)},${lo.toFixed(6)}`;
+    const lines=[`📍 تسجيل ${kind} – ${name}`];
+    if(kind==='زيارة'){lines.push(`العميل: ${$('#client').value.trim()}`);const g=$('#goal').value.trim();if(g)lines.push(`الهدف: ${g}`)}
+    lines.push(`الوقت: ${t.toLocaleString(L,{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit'})}`);
+    lines.push(`دقة الموقع: ${Math.round(acc)} متر`);
+    lines.push(`الموقع (GPS لحظي): ${link}`);
+    text=lines.join('\n');
+    $('#out').textContent=text;
+    $('#msg').innerHTML=acc>150?'<p class="warn">دقة الموقع ضعيفة. اطلع في مكان مفتوح وجرب تاني لو تقدر.</p>':'<p><b>اتحدد موقعك ✓</b></p>';
+    $('#res').classList.remove('hide');
+    $('#res').scrollIntoView({behavior:'smooth',block:'start'});
+  },err=>{
+    btn.disabled=false;btn.textContent='خذ موقعي الآن وأرسله';
+    const m={1:'رفضت إذن الموقع. افتح إعدادات المتصفح واسمح للموقع، وبعدين جرب تاني.',2:'مش قادر أحدد موقعك. شغّل الـGPS وجرب تاني.',3:'تحديد الموقع أخد وقت طويل. جرب تاني في مكان مفتوح.'};
+    $('#hint').innerHTML=`<span class="err">${m[err.code]||'حصلت مشكلة في تحديد الموقع.'}</span>`;
+  },{enableHighAccuracy:true,maximumAge:0,timeout:25000});
+});
+
+$('#send').addEventListener('click',()=>{
+  if(!text)return;
+  location.href=`https://wa.me/${WA}?text=${encodeURIComponent(text)}`;
+});
+$('#copy').addEventListener('click',async()=>{
+  const b=$('#copy');
+  try{await navigator.clipboard.writeText(link);b.textContent='اتنسخ ✓'}
+  catch(e){b.textContent='انسخ الرابط من فوق'}
+  setTimeout(()=>{b.textContent='نسخ رابط الموقع (للصقه في أداة المتابعة)'},2500);
+});
+}
+</script>
+</body>
+</html>
