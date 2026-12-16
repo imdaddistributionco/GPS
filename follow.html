@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IMDAD FOLLOW</title>
+<meta name="description" content="أداة متابعة زيارات مندوبي إمداد للتوزيع">
+<meta property="og:type" content="website">
+<meta property="og:title" content="IMDAD FOLLOW">
+<meta property="og:description" content="أداة متابعة زيارات مندوبي إمداد للتوزيع">
+<meta property="og:url" content="https://imdaddistributionco.github.io/GPS/follow.html">
+<meta property="og:image" content="https://imdaddistributionco.github.io/GPS/follow-icon.png">
+<meta property="og:image:width" content="1024">
+<meta property="og:image:height" content="1024">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://imdaddistributionco.github.io/GPS/follow-icon.png">
+<link rel="icon" href="follow-touch.png">
+<link rel="apple-touch-icon" href="follow-touch.png">
+<meta name="apple-mobile-web-app-title" content="IMDAD FOLLOW">
+<style>
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#0f2238;color:#fff;font:17px/1.6 Tahoma,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+img{width:160px;height:160px;border-radius:32px}
+a{display:inline-block;background:#d09839;color:#0f2238;font-weight:700;padding:14px 28px;border-radius:12px;text-decoration:none}
+</style>
+</head>
+<body>
+<img src="follow-icon.png" alt="IMDAD FOLLOW">
+<div id="msg">جارٍ فتح أداة IMDAD FOLLOW…</div>
+<a id="go" href="https://claude.ai/artifact/AtpP1A3rSUEbBpaxCuio4t">افتح الأداة</a>
+<script>
+if(/[?&]stay/.test(location.search)){
+  document.getElementById('msg').innerHTML='عشان تحط الأداة على شاشة الجوال باللوجو:<br>دوس زرار المشاركة في Safari ← «إضافة إلى الشاشة الرئيسية» ← إضافة';
+  try{history.replaceState(null,'',location.pathname)}catch(e){}
+}else{
+  setTimeout(function(){location.replace(document.getElementById('go').href)},600);
+}
+</script>
+</body>
+</html>
